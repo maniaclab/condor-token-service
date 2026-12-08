@@ -57,6 +57,12 @@ spec:
           args:
             - |
               set -eu
+              # A node reboot reruns this container on the same emptyDir,
+              # where the previous run's copy is already owned by the
+              # service uid at 0600. Without DAC_OVERRIDE, root cannot open
+              # that file for writing, so remove it first: unlinking needs
+              # only write permission on the emptyDir itself.
+              rm -f /pool-password/POOL
               cp /pool-password-secret/POOL /pool-password/POOL
               chown {{ .Values.podSecurityContext.runAsUser }}:{{ .Values.podSecurityContext.runAsGroup }} /pool-password/POOL
               chmod 0600 /pool-password/POOL
