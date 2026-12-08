@@ -91,3 +91,17 @@ jobs:
 
       - name: helm template (dry-run)
         run: helm template condor-token-service charts/condor-token-service --debug > /dev/null
+
+      - uses: prefix-dev/setup-pixi@ad1da6449d9e506fd127fd67ab2d054a769f6a94 # v0.11.2
+        with:
+          pixi-version: v0.72.1
+          environments: dev
+
+      # Runs the rendered fix-pool-password-perms init container in docker
+      # under the chart's securityContext, including a rerun over its own
+      # earlier output (what a node reboot does). Docker-gated so plain
+      # `pixi run test` stays docker-free.
+      - name: Init container integration tests
+        env:
+          CHART_INIT_INTEGRATION: "1"
+        run: pixi run -e dev pytest tests/integration_chart/ -v
